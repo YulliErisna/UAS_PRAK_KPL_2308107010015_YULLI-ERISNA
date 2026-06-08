@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dokumentasi API - Inventory API | UAS KPL</title>
+    <style>
+        :root {
+            --primary: #1d4ed8;
+            --primary-light: #dbeafe;
+            --success: #059669;
+            --success-light: #d1fae5;
+            --warning: #d97706;
+            --warning-light: #fef3c7;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+            --purple: #7c3aed;
+            --purple-light: #ede9fe;
+            --gray: #6b7280;
+            --gray-light: #f9fafb;
+            --border: #e5e7eb;
+            --text: #111827;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); background: #f3f4f6; line-height: 1.6; }
+        
+        /* Header */
+        .header { background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; padding: 48px 40px; }
+        .header h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; }
+        .header p { opacity: 0.85; font-size: 1.05rem; margin-bottom: 16px; }
+        .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+        .badge { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+        
+        /* Layout */
+        .container { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+        
+        /* Cards */
+        .card { background: white; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 24px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        .card-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+        .card-header h2 { font-size: 1.15rem; font-weight: 700; }
+        .card-body { padding: 24px; }
+        
+        /* Method badges */
+        .method { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; font-family: monospace; letter-spacing: 0.5px; }
+        .GET { background: var(--success-light); color: var(--success); }
+        .POST { background: var(--primary-light); color: var(--primary); }
+        .PUT { background: var(--warning-light); color: var(--warning); }
+        .DELETE { background: var(--danger-light); color: var(--danger); }
+        
+        /* Endpoint blocks */
+        .endpoint { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+        .endpoint-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: var(--gray-light); border-bottom: 1px solid var(--border); }
+        .endpoint-url { font-family: monospace; font-size: 0.95rem; font-weight: 600; }
+        .endpoint-desc { padding: 0 20px; color: var(--gray); font-size: 0.9rem; margin: 12px 0; }
+        
+        /* Code blocks */
+        pre { background: #1e293b; color: #e2e8f0; padding: 20px; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; line-height: 1.7; margin: 12px 0; }
+        code { font-family: 'Cascadia Code', 'Consolas', monospace; }
+        .inline-code { background: #f1f5f9; color: #dc2626; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.85em; }
+        
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 12px 0; }
+        th { background: var(--gray-light); padding: 10px 14px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--border); }
+        td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+        tr:last-child td { border-bottom: none; }
+        
+        /* Status codes */
+        .status { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; font-family: monospace; }
+        .s200 { background: var(--success-light); color: var(--success); }
+        .s201 { background: var(--primary-light); color: var(--primary); }
+        .s404 { background: var(--warning-light); color: var(--warning); }
+        .s422 { background: var(--danger-light); color: var(--danger); }
+        .s500 { background: #fce7f3; color: #be185d; }
+        
+        /* Sections */
+        .section-title { font-size: 1.4rem; font-weight: 700; margin: 32px 0 16px; display: flex; align-items: center; gap: 10px; }
+        .section-title::after { content: ''; flex: 1; height: 2px; background: var(--border); }
+        
+        /* Alert */
+        .alert { padding: 16px 20px; border-radius: 8px; margin: 16px 0; border-left: 4px solid; }
+        .alert-info { background: var(--primary-light); border-color: var(--primary); color: #1e40af; }
+        .alert-success { background: var(--success-light); border-color: var(--success); color: #065f46; }
+        
+        /* Steps */
+        .steps { counter-reset: step; }
+        .step { display: flex; gap: 16px; margin-bottom: 20px; align-items: flex-start; }
+        .step-num { counter-increment: step; background: var(--primary); color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0; }
+        .step-content h4 { font-weight: 700; margin-bottom: 4px; }
+        .step-content p { color: var(--gray); font-size: 0.9rem; }
+        
+        /* Required/Optional labels */
+        .req { color: var(--danger); font-size: 0.75rem; font-weight: 700; }
+        .opt { color: var(--gray); font-size: 0.75rem; }
+        
+        /* Response tabs */
+        .tabs { display: flex; gap: 4px; margin-bottom: -1px; }
+        .tab { padding: 6px 14px; border-radius: 6px 6px 0 0; font-size: 0.8rem; font-weight: 600; cursor: default; }
+        .tab-success { background: var(--success-light); color: var(--success); border: 1px solid #a7f3d0; border-bottom: none; }
+        .tab-error { background: var(--danger-light); color: var(--danger); border: 1px solid #fca5a5; border-bottom: none; }
+        
+        .toc a { color: var(--primary); text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .toc li { margin: 6px 0; }
+
+        @media print {
+            body { background: white; }
+            .header { background: #1e40af !important; -webkit-print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🗂️ Inventory API Documentation</h1>
+    <p>REST API Backend untuk Inventaris Barang Laboratorium<br>
+    <strong>Ujian Akhir Semester — Mata Kuliah Kualitas Perangkat Lunak</strong></p>
+    <div class="badges">
+        <span class="badge">Laravel 10</span>
+        <span class="badge">PHP 8.1+</span>
+        <span class="badge">MySQL / XAMPP</span>
+        <span class="badge">REST API</span>
+        <span class="badge">v1.0.0</span>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Info Dasar -->
+    <div class="card">
+        <div class="card-body">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px;">
+                <div>
+                    <div style="color:var(--gray);font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;">Base URL</div>
+                    <div style="font-family:monospace;font-size:1.1rem;font-weight:700;color:var(--primary);margin-top:4px;">http://127.0.0.1:8000</div>
+                </div>
+                <div>
+                    <div style="color:var(--gray);font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;">Format Response</div>
+                    <div style="font-family:monospace;font-size:1.1rem;font-weight:700;margin-top:4px;">application/json</div>
+                </div>
+                <div>
+                    <div style="color:var(--gray);font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;">Autentikasi</div>
+                    <div style="font-size:1.1rem;font-weight:700;color:var(--success);margin-top:4px;">Tidak Diperlukan</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daftar Endpoint -->
+    <div class="section-title">📡 Ringkasan Endpoint</div>
+    <div class="card">
+        <div class="card-body" style="padding:0;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>Fungsi</th>
+                        <th>Status Sukses</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><span class="method GET">GET</span></td><td><code>/api/health</code></td><td>Cek status API</td><td><span class="status s200">200 OK</span></td></tr>
+                    <tr><td><span class="method GET">GET</span></td><td><code>/api/inventories</code></td><td>Ambil semua data inventaris (dengan pagination & filter)</td><td><span class="status s200">200 OK</span></td></tr>
+                    <tr><td><span class="method POST">POST</span></td><td><code>/api/inventories</code></td><td>Tambah data inventaris baru</td><td><span class="status s201">201 Created</span></td></tr>
+                    <tr><td><span class="method GET">GET</span></td><td><code>/api/inventories/{id}</code></td><td>Ambil detail satu inventaris</td><td><span class="status s200">200 OK</span></td></tr>
+                    <tr><td><span class="method PUT">PUT</span></td><td><code>/api/inventories/{id}</code></td><td>Update data inventaris</td><td><span class="status s200">200 OK</span></td></tr>
+                    <tr><td><span class="method DELETE">DELETE</span></td><td><code>/api/inventories/{id}</code></td><td>Hapus data inventaris</td><td><span class="status s200">200 OK</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Struktur Response -->
+    <div class="section-title">📦 Struktur Response JSON</div>
+    <div class="card">
+        <div class="card-header"><h2>Format Response Standar</h2></div>
+        <div class="card-body">
+            <p style="margin-bottom:12px;color:var(--gray);">Semua endpoint mengembalikan JSON dengan struktur yang konsisten:</p>
+            <pre><code>{
+    "success": true,          // boolean — status keberhasilan
+    "message": "...",         // string  — pesan deskriptif dalam Bahasa Indonesia
+    "data": { ... } | [ ... ] // object/array — data response
+    "pagination": { ... }     // object — hanya pada GET All, berisi info halaman
+}</code></pre>
+
+            <h4 style="margin-top:20px;margin-bottom:8px;">Contoh Response Error:</h4>
+            <pre><code>{
+    "success": false,
+    "message": "Validasi gagal. Periksa kembali data yang Anda kirimkan.",
+    "errors": {
+        "item_name": ["Nama barang wajib diisi."],
+        "condition":  ["Kondisi barang harus salah satu dari: Baik, Rusak Ringan, ..."]
+    }
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- Detail Endpoint -->
+    <div class="section-title">🔌 Detail Endpoint</div>
+
+    <!-- GET ALL -->
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method GET">GET</span>
+            <span class="endpoint-url">/api/inventories</span>
+            <span style="color:var(--gray);font-size:0.85rem;margin-left:auto;">Ambil Semua Data Inventaris</span>
+        </div>
+        <div style="padding:20px;">
+            <p class="endpoint-desc" style="padding:0;margin-bottom:16px;">Menampilkan daftar semua barang inventaris dengan dukungan pagination, filter, pencarian, dan sorting.</p>
+            
+            <h4 style="margin-bottom:8px;">Query Parameters (Opsional):</h4>
+            <table>
+                <thead><tr><th>Parameter</th><th>Tipe</th><th>Default</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                    <tr><td><code>page</code></td><td>integer</td><td>1</td><td>Nomor halaman</td></tr>
+                    <tr><td><code>per_page</code></td><td>integer</td><td>10</td><td>Jumlah data per halaman (max: 100)</td></tr>
+                    <tr><td><code>category</code></td><td>string</td><td>-</td><td>Filter berdasarkan kategori (contoh: Komputer)</td></tr>
+                    <tr><td><code>condition</code></td><td>string</td><td>-</td><td>Filter: Baik / Rusak Ringan / Rusak Berat / Tidak Layak Pakai</td></tr>
+                    <tr><td><code>location</code></td><td>string</td><td>-</td><td>Filter berdasarkan lokasi</td></tr>
+                    <tr><td><code>search</code></td><td>string</td><td>-</td><td>Cari berdasarkan nama barang, serial, atau deskripsi</td></tr>
+                    <tr><td><code>sort_by</code></td><td>string</td><td>created_at</td><td>Field untuk sorting (id, item_name, quantity, dll)</td></tr>
+                    <tr><td><code>sort_order</code></td><td>string</td><td>desc</td><td>asc atau desc</td></tr>
+                </tbody>
+            </table>
+
+            <h4 style="margin:16px 0 8px;">Contoh Request:</h4>
+            <pre><code>GET http://127.0.0.1:8000/api/inventories?category=Komputer&per_page=5&page=1
+
+Headers:
+  Accept: application/json</code></pre>
+
+            <h4 style="margin:16px 0 8px;">Response 200 OK:</h4>
+            <pre><code>{
+    "success": true,
+    "message": "Data inventaris berhasil diambil.",
+    "data": [
+        {
+            "id": 1,
+            "item_name": "Laptop Lenovo ThinkPad E15",
+            "quantity": 15,
+            "category": "Komputer",
+            "location": "Lab Komputer A",
+            "condition": "Baik",
+            "serial_number": "INV-2021-LTP001",
+            "purchase_date": "2021-03-15",
+            "description": "Laptop untuk praktikum pemrograman.",
+            "created_at": "2024-01-15 10:00:00",
+            "updated_at": "2024-01-15 10:00:00"
+        }
+    ],
+    "pagination": {
+        "current_page": 1,
+        "per_page": 5,
+        "total": 15,
+        "last_page": 3,
+        "from": 1,
+        "to": 5
+    }
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- POST -->
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method POST">POST</span>
+            <span class="endpoint-url">/api/inventories</span>
+            <span style="color:var(--gray);font-size:0.85rem;margin-left:auto;">Tambah Data Inventaris Baru</span>
+        </div>
+        <div style="padding:20px;">
+            <h4 style="margin-bottom:8px;">Request Body (JSON):</h4>
+            <table>
+                <thead><tr><th>Field</th><th>Tipe</th><th>Status</th><th>Validasi</th></tr></thead>
+                <tbody>
+                    <tr><td><code>item_name</code></td><td>string</td><td><span class="req">Wajib</span></td><td>Maks 255 karakter</td></tr>
+                    <tr><td><code>quantity</code></td><td>integer</td><td><span class="req">Wajib</span></td><td>Min 0</td></tr>
+                    <tr><td><code>category</code></td><td>string</td><td><span class="req">Wajib</span></td><td>Maks 100 karakter</td></tr>
+                    <tr><td><code>location</code></td><td>string</td><td><span class="req">Wajib</span></td><td>Maks 255 karakter</td></tr>
+                    <tr><td><code>condition</code></td><td>enum</td><td><span class="req">Wajib</span></td><td>Baik | Rusak Ringan | Rusak Berat | Tidak Layak Pakai</td></tr>
+                    <tr><td><code>serial_number</code></td><td>string</td><td><span class="opt">Opsional</span></td><td>Unik, maks 100 karakter</td></tr>
+                    <tr><td><code>purchase_date</code></td><td>date</td><td><span class="opt">Opsional</span></td><td>Format Y-m-d, tidak boleh masa depan</td></tr>
+                    <tr><td><code>description</code></td><td>string</td><td><span class="opt">Opsional</span></td><td>Maks 1000 karakter</td></tr>
+                </tbody>
+            </table>
+
+            <h4 style="margin:16px 0 8px;">Contoh Request:</h4>
+            <pre><code>POST http://127.0.0.1:8000/api/inventories
+
+Headers:
+  Accept: application/json
+  Content-Type: application/json
+
+Body:
+{
+    "item_name": "Raspberry Pi 4 Model B",
+    "quantity": 10,
+    "category": "Elektronik",
+    "location": "Lab IoT",
+    "condition": "Baik",
+    "serial_number": "INV-2024-RPI001",
+    "purchase_date": "2024-01-10",
+    "description": "Raspberry Pi 4 RAM 4GB untuk praktikum IoT."
+}</code></pre>
+
+            <h4 style="margin:16px 0 8px;">Response 201 Created:</h4>
+            <pre><code>{
+    "success": true,
+    "message": "Data inventaris berhasil ditambahkan.",
+    "data": {
+        "id": 16,
+        "item_name": "Raspberry Pi 4 Model B",
+        "quantity": 10,
+        "category": "Elektronik",
+        "location": "Lab IoT",
+        "condition": "Baik",
+        "serial_number": "INV-2024-RPI001",
+        "purchase_date": "2024-01-10",
+        "description": "Raspberry Pi 4 RAM 4GB untuk praktikum IoT.",
+        "created_at": "2024-01-15 10:30:00",
+        "updated_at": "2024-01-15 10:30:00"
+    }
+}</code></pre>
+
+            <h4 style="margin:16px 0 8px;">Response 422 Validation Error:</h4>
+            <pre><code>{
+    "success": false,
+    "message": "Validasi gagal. Periksa kembali data yang Anda kirimkan.",
+    "errors": {
+        "item_name": ["Nama barang wajib diisi."],
+        "quantity": ["Jumlah barang wajib diisi."],
+        "condition": ["Kondisi barang harus salah satu dari: Baik, Rusak Ringan, Rusak Berat, Tidak Layak Pakai."]
+    }
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- GET DETAIL -->
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method GET">GET</span>
+            <span class="endpoint-url">/api/inventories/{id}</span>
+            <span style="color:var(--gray);font-size:0.85rem;margin-left:auto;">Detail Inventaris</span>
+        </div>
+        <div style="padding:20px;">
+            <pre><code>GET http://127.0.0.1:8000/api/inventories/1
+Accept: application/json
+
+// Response 200 OK
+{
+    "success": true,
+    "message": "Detail inventaris berhasil diambil.",
+    "data": { /* ... object inventory ... */ }
+}
+
+// Response 404 Not Found
+{
+    "success": false,
+    "message": "Data inventaris dengan ID 999 tidak ditemukan."
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- PUT -->
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method PUT">PUT</span>
+            <span class="endpoint-url">/api/inventories/{id}</span>
+            <span style="color:var(--gray);font-size:0.85rem;margin-left:auto;">Update Data Inventaris</span>
+        </div>
+        <div style="padding:20px;">
+            <div class="alert alert-info">💡 Semua field bersifat opsional pada update (partial update). Hanya kirim field yang ingin diubah.</div>
+            <pre><code>PUT http://127.0.0.1:8000/api/inventories/1
+Accept: application/json
+Content-Type: application/json
+
+Body:
+{
+    "quantity": 12,
+    "condition": "Rusak Ringan",
+    "description": "3 unit mengalami kerusakan baterai."
+}
+
+// Response 200 OK
+{
+    "success": true,
+    "message": "Data inventaris berhasil diperbarui.",
+    "data": { /* data terbaru setelah update */ }
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- DELETE -->
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method DELETE">DELETE</span>
+            <span class="endpoint-url">/api/inventories/{id}</span>
+            <span style="color:var(--gray);font-size:0.85rem;margin-left:auto;">Hapus Data Inventaris</span>
+        </div>
+        <div style="padding:20px;">
+            <pre><code>DELETE http://127.0.0.1:8000/api/inventories/1
+Accept: application/json
+
+// Response 200 OK — data yang dihapus dikembalikan sebagai konfirmasi
+{
+    "success": true,
+    "message": "Data inventaris berhasil dihapus.",
+    "data": { /* data yang telah dihapus */ }
+}
+
+// Response 404 — jika ID tidak ditemukan
+{
+    "success": false,
+    "message": "Data inventaris dengan ID 1 tidak ditemukan."
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- Error Codes -->
+    <div class="section-title">⚠️ Referensi Status Code HTTP</div>
+    <div class="card">
+        <div class="card-body" style="padding:0;">
+            <table>
+                <thead><tr><th>Status Code</th><th>Nama</th><th>Kondisi</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="status s200">200 OK</span></td><td>OK</td><td>Request berhasil — GET, PUT, DELETE sukses</td></tr>
+                    <tr><td><span class="status s201">201 Created</span></td><td>Created</td><td>Data berhasil dibuat — POST sukses</td></tr>
+                    <tr><td><span class="status s422">422 Unprocessable Entity</span></td><td>Validation Error</td><td>Data yang dikirim tidak lolos validasi</td></tr>
+                    <tr><td><span class="status s404">404 Not Found</span></td><td>Not Found</td><td>Data/endpoint yang diminta tidak ditemukan</td></tr>
+                    <tr><td><span class="status" style="background:#f3f4f6;color:#374151;">405</span></td><td>Method Not Allowed</td><td>HTTP method tidak diizinkan pada endpoint tersebut</td></tr>
+                    <tr><td><span class="status s500">500 Internal Server Error</span></td><td>Server Error</td><td>Terjadi kesalahan di server</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Panduan Screenshot -->
+    <div class="section-title">📸 Panduan Screenshot untuk Laporan UAS</div>
+    <div class="card">
+        <div class="card-header"><h2>Skenario Pengujian & Screenshot yang Diperlukan</h2></div>
+        <div class="card-body">
+            <table>
+                <thead>
+                    <tr><th>#</th><th>Skenario Pengujian</th><th>Method & URL</th><th>Expected Status</th><th>Yang Dibuktikan</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>GET semua data inventaris</td>
+                        <td><span class="method GET">GET</span> <code>/api/inventories</code></td>
+                        <td><span class="status s200">200 OK</span></td>
+                        <td>Data seeder berhasil, pagination berjalan</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>POST tambah data baru (sukses)</td>
+                        <td><span class="method POST">POST</span> <code>/api/inventories</code></td>
+                        <td><span class="status s201">201 Created</span></td>
+                        <td>Data tersimpan ke database dengan ID baru</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>POST dengan data tidak valid</td>
+                        <td><span class="method POST">POST</span> <code>/api/inventories</code></td>
+                        <td><span class="status s422">422 Unprocessable</span></td>
+                        <td>Validasi berjalan, pesan error jelas</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>GET detail berdasarkan ID</td>
+                        <td><span class="method GET">GET</span> <code>/api/inventories/1</code></td>
+                        <td><span class="status s200">200 OK</span></td>
+                        <td>Satu record dapat diambil berdasarkan ID</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>GET detail ID tidak ada</td>
+                        <td><span class="method GET">GET</span> <code>/api/inventories/99999</code></td>
+                        <td><span class="status s404">404 Not Found</span></td>
+                        <td>Error handling 404 berjalan dengan baik</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>PUT update data</td>
+                        <td><span class="method PUT">PUT</span> <code>/api/inventories/1</code></td>
+                        <td><span class="status s200">200 OK</span></td>
+                        <td>Data berhasil diperbarui, response berisi data terbaru</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>DELETE hapus data</td>
+                        <td><span class="method DELETE">DELETE</span> <code>/api/inventories/{id}</code></td>
+                        <td><span class="status s200">200 OK</span></td>
+                        <td>Data terhapus, GET setelah delete mengembalikan 404</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>GET filter by kategori</td>
+                        <td><span class="method GET">GET</span> <code>/api/inventories?category=Komputer</code></td>
+                        <td><span class="status s200">200 OK</span></td>
+                        <td>Filter berjalan, hanya data kategori Komputer</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td>Database phpMyAdmin</td>
+                        <td colspan="2">Screenshot isi tabel <code>inventories</code></td>
+                        <td>Membuktikan data tersimpan di MySQL</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Panduan Instalasi -->
+    <div class="section-title">🚀 Panduan Instalasi Cepat</div>
+    <div class="card">
+        <div class="card-body">
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <h4>Buat Database MySQL</h4>
+                        <p>Buka phpMyAdmin → New → Buat database <code>inventory_db</code> (collation: utf8mb4_unicode_ci)</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <h4>Ekstrak & Install Dependencies</h4>
+                        <pre style="margin-top:8px;"><code>cd inventory-api
+composer install</code></pre>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <h4>Generate App Key</h4>
+                        <pre style="margin-top:8px;"><code>php artisan key:generate</code></pre>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">4</div>
+                    <div class="step-content">
+                        <h4>Migrasi & Seed Database</h4>
+                        <pre style="margin-top:8px;"><code>php artisan migrate
+php artisan db:seed</code></pre>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">5</div>
+                    <div class="step-content">
+                        <h4>Jalankan Server</h4>
+                        <pre style="margin-top:8px;"><code>php artisan serve
+# → http://127.0.0.1:8000</code></pre>
+                    </div>
+                </div>
+            </div>
+            <div class="alert alert-success" style="margin-top:16px;">
+                ✅ <strong>Atau gunakan install.bat</strong> — jalankan file <code>install.bat</code> yang sudah tersedia di folder project untuk instalasi otomatis semua langkah di atas sekaligus!
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align:center;color:var(--gray);padding:24px 0;font-size:0.85rem;">
+        Inventory API v1.0.0 • Laravel 10 • UAS Kualitas Perangkat Lunak • 2024
+    </div>
+
+</div>
+</body>
+</html>
